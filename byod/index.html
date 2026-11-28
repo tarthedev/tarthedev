@@ -190,11 +190,28 @@ nav.go button{height:52px;border-radius:var(--r);font:600 16px/1 var(--font);let
 .rb .sub{padding:14px 0 4px;border-top:1px solid var(--line);font:600 10.5px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
 .rb .sub+.ln,.rb .sub+[data-v]>.ln:first-child{border-top:0}
 
+/* ---------- Commission (rep only) ---------- */
+.cstrip{display:none;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--well);color:var(--text-3);font:600 11px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;text-align:left;transition:border-color .15s,transform .1s}
+body.rep .cstrip{display:flex}
+.cstrip em{font-style:normal;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--text-3)}
+.cstrip b{margin-left:auto;font:700 17px/1 var(--font-d);letter-spacing:-.01em;text-transform:none;font-variant-numeric:tabular-nums;color:var(--red-ink)}
+.cstrip::after{content:"";flex:none;width:6px;height:6px;border:solid var(--text-3);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.cfg{display:grid;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.cl{margin-bottom:8px;font:600 10.5px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.seg{min-width:46px;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--text-2);font:600 13px/1 var(--font);font-variant-numeric:tabular-nums;transition:background-color .15s,border-color .15s,color .15s,transform .1s}
+.seg.on{border-color:var(--red-edge);background:var(--red-wash);color:var(--text)}
+.ln.tot{border-top-color:var(--line-2)}
+.ln.tot .k,.ln.tot .v{font-weight:700}
+
 /* ---------- States ---------- */
 @media(hover:hover){
   .reset:hover,.x:hover{background:var(--raised-hi);border-color:var(--line-3)}
   .tab:hover{color:var(--text);border-color:var(--line-2)}
   .tab.on:hover{border-color:var(--line-3)}
+  .seg:hover{border-color:var(--line-3);color:var(--text)}
+  .seg.on:hover{border-color:var(--red)}
+  .cstrip:hover{border-color:var(--line-3)}
   .panel.rep>.ph:hover{color:var(--text-2)}
   .item:hover,.tag:hover{background:var(--raised-hi);border-color:var(--line-3)}
   .item.on:hover,.tag.on:hover{background:rgba(238,0,0,.13);border-color:var(--red)}
@@ -204,7 +221,7 @@ nav.go button{height:52px;border-radius:var(--r);font:600 16px/1 var(--font);let
   #back:hover:not(:disabled){background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.3)}
   #next:hover{background:var(--red-hi);border-color:var(--red-hi)}
 }
-.item:active,.tag:active,.tab:active,.x:active,.addph:active,.miss button:active,nav.go button:active:not(:disabled){transform:scale(.985)}
+.item:active,.tag:active,.seg:active,.cstrip:active,.tab:active,.x:active,.addph:active,.miss button:active,nav.go button:active:not(:disabled){transform:scale(.985)}
 #next:active{background:var(--red-lo);border-color:var(--red-lo)}
 
 /* ---------- Larger screens ---------- */
@@ -226,7 +243,7 @@ nav.go button{height:52px;border-radius:var(--r);font:600 16px/1 var(--font);let
 
 <script>
 {
-const TAX=0.0725, SETUP=39.99, TIERS={3:15,4:25,5:55};
+const TAX=0.0725, SETUP=39.99, SETUP_OTHER=29.99, TIERS={3:15,4:25,5:55};
 const MONTHS=36, TAX_EST=5, VMP_MO=19, WATCH_MO=7.5, TAB_MO=10, FANS_MO=25;
 const ACC=[{k:"sp",n:"Screen protector",p:70},{k:"lp",n:"Lens protectors",p:40},{k:"cs",n:"Case",p:60}];
 const ADD=[{k:"cb",n:"Charging block",p:40},{k:"cl",n:"Cable",p:40}];
@@ -238,7 +255,7 @@ const OFFERS=[{k:"tv",n:"Samsung 43\" 4K TV + soundbar"},{k:"gc",n:"$200 Target 
 const PLANS=[{k:"5g",n:"5G Home"},{k:"5gp",n:"5G Home Plus"},{k:"5gu",n:"5G Home Ultimate"},{k:"lite",n:"VHI Lite"},{k:"litex",n:"VHI Lite Extra"}];
 const OFFER_PLANS=["5gp","5gu"]; // TV / gift card choice offer
 const KEY="salesflow3", REPKEY="salesflow-rep";
-const fresh=()=>({step:0,credit:"",phones:[""],watchR:"",tabR:"",acc:{sp:1,lp:1,cs:1},add:{},jl:"",perks:{},vmp:1,vmpHas:0,watch:0,tab:0,pkN:0,pkD:0,vhiQ:0,vhi:0,vhiT:"",vhiO:"",inetNow:"",inetOurs:""});
+const fresh=()=>({step:0,credit:"",phones:[""],watchR:"",tabR:"",acc:{sp:1,lp:1,cs:1},add:{},jl:"",perks:{},vmp:1,vmpHas:0,watch:0,tab:0,pkN:0,pkD:0,vhiQ:0,vhi:0,vhiT:"",vhiO:"",inetNow:"",inetOurs:"",brand:"",plan:"",mspiff:0});
 let S;
 let raw;try{raw=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 if(!raw||typeof raw!=="object")raw={};
@@ -249,6 +266,9 @@ if(!PLANS.some(p=>p.k===S.vhiT))S.vhiT="";
 if(!OFFER_PLANS.includes(S.vhiT))S.vhiO="";
 let REP=false; // rep-only math panels: collapsed unless the rep turns them on (remembered on this device)
 try{REP=localStorage.getItem(REPKEY)==="1"}catch(e){}
+const RATEKEY="salesflow-rate", RATES=[7,8,9,10,11,12,13,14,15,16];
+let RATE=7; // rep commission rate, remembered on this device
+try{const r=+localStorage.getItem(RATEKEY);if(RATES.includes(r))RATE=r}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const m=v=>v===""||v==null?"$__":"$"+Number(v).toLocaleString();
 const f2=n=>"$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -281,14 +301,14 @@ function calc(add=S.add){
   const lines=devs.length;
   const retail=devs.reduce((t,r)=>t+r,0);
   const devTax=retail*TAX;
-  const setup=SETUP*lines;
+  const setup=SETUP*S.phones.length+SETUP_OTHER*(lines-S.phones.length); // watch/tablet setup is $29.99
   const off=bundleOff(add);
   const gear=ACC.reduce((t,a)=>t+(S.acc[a.k]?a.p:0),0)+ADD.reduce((t,a)=>t+(add[a.k]?addP(a,add):0),0)+jlP()-off;
   const otherTax=(setup+gear)*TAX;
   return {lines,retail,devTax,setup,gear,off,otherTax,otd:devTax+setup+gear+otherTax};
 }
-const brk=()=>{const c=calc();return ln("Device tax",`${c.lines} device${c.lines>1?"s":""} · ${f2(c.retail)} retail`,f2(c.devTax))
-  +ln("Setup",`${c.lines} × $39.99`,f2(c.setup))
+const brk=()=>{const c=calc(),np=S.phones.length,no=c.lines-np;return ln("Device tax",`${c.lines} device${c.lines>1?"s":""} · ${f2(c.retail)} retail`,f2(c.devTax))
+  +ln("Setup",`${np} × ${f2(SETUP)}${no?` + ${no} × ${f2(SETUP_OTHER)}`:""}`,f2(c.setup))
   +ln("Accessories + add-ons",c.off?`−$${c.off} bundle`:"",f2(c.gear))
   +ln("Tax","on setup + accessories",f2(c.otherTax))};
 const otdInner=(c="")=>res("Est. out the door",f2(calc().otd),"",c);
@@ -373,6 +393,57 @@ const vhiTxt=()=>{
   return S.vhi?["Signed up",t,offerPlan()?(o||"offer not picked"):"",S.vhiT==="5gu"?"Disney free":""].filter(Boolean).join(" · "):"Qualifies · not sold"+(t?" · "+t:"");
 };
 
+// ---- Contribution ("contro") + rep commission · Contribution Matrix last updated 11/25/2026 ----
+const BRANDS={apple:"Apple",google:"Google",samsung:"Samsung"};
+const WPLANS={wel:"Welcome / Legacy",sim:"Simplicity",pre:"Plus / Ultimate"};
+const CT={
+  upg:{apple:{wel:10,sim:20,pre:30},google:{wel:40,sim:50,pre:60},samsung:{wel:40,sim:50,pre:60}}, // smartphone upgrade, by plan
+  brandSpiff:{apple:15,google:0,samsung:0}, modelSpiff:{google:50,samsung:25}, upgSpiff:10,
+  setupPhone:SETUP, setupOther:SETUP_OTHER, vmp:45, watch:25, tablet:60,
+  acc:{sp:62.99,lp:32.26,cs:43.41}, add:{cb:30.24,cl:33.24}, jl:{"42":15.12,"61":22.16}, // closest SKUs on the accessory sheet
+  perk:60, inet:{"5g":150,"5gp":210,"5gu":235,lite:90,litex:125}
+};
+const FEAT=[ // featured spiffs: only counted from..to (inclusive), then they drop off
+  {n:"Premium VHI spiff",amt:200,from:"2026-11-16",to:"2026-11-30",qty:()=>S.vhi&&["5g","5gp","5gu"].includes(S.vhiT)?1:0},
+  {n:"Lite / Extra VHI spiff",amt:150,from:"2026-11-16",to:"2026-11-30",qty:()=>S.vhi&&["lite","litex"].includes(S.vhiT)?1:0},
+  {n:"Disney perk spiff",amt:30,from:"2026-11-04",to:"2026-11-30",qty:()=>paidD()?1:0},
+  {n:"New Verizon Perks spiff",amt:20,from:"2026-11-25",to:"2026-11-30",qty:()=>(S.pkN?1:0)+(paidD()?1:0)}
+];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function contro(){
+  const L=[],put=(k,d,v)=>{if(v>0)L.push({k,d,v})},np=S.phones.length,b=S.brand,pl=S.plan,set=!!(BRANDS[b]&&WPLANS[pl]);
+  if(set){const per=CT.upg[b][pl]+CT.brandSpiff[b]+(S.mspiff&&CT.modelSpiff[b]?CT.modelSpiff[b]:0)+CT.upgSpiff;
+    put("Phone upgrade",`${np>1?np+" × ":""}${BRANDS[b]} · ${WPLANS[pl]}`,per*np)}
+  const no=(S.watch?1:0)+(S.tab?1:0);
+  put("Set Up and Go",`${np} phone${np>1?"s":""}${no?` + ${no} watch/tablet`:""}`,CT.setupPhone*np+CT.setupOther*no);
+  if(S.vmp)put("VMP",S.vmpHas?"kept on the new phone":"new",CT.vmp);
+  if(S.watch)put("Watch line","",CT.watch);
+  if(S.tab)put("Tablet line","incl. $10 tablet spiff",CT.tablet);
+  const gross=ACC.reduce((t,a)=>t+(S.acc[a.k]?CT.acc[a.k]:0),0)+ADD.reduce((t,a)=>t+(S.add[a.k]?CT.add[a.k]:0),0)+(S.jl?CT.jl[S.jl]:0);
+  const disc=bundleOff()+ADD.reduce((t,a)=>t+(S.add[a.k]?a.p-addP(a):0),0)+(S.jl?JL[S.jl].p*JL_OFF:0); // discounts come out of contro
+  put("Accessories",disc?`${f2(gross)} − ${f2(disc)} discounts`:"",Math.max(0,gross-disc));
+  const pk=(S.pkN?1:0)+(paidD()?1:0);
+  put("Perks",pk?`${pk} × ${f2(CT.perk)}`:"",pk*CT.perk);
+  if(S.vhi)put("Home internet",planName(),CT.inet[S.vhiT]||0);
+  const td=today();
+  for(const f of FEAT)if(td>=f.from&&td<=f.to)put(f.n,`ends ${+f.to.slice(5,7)}/${+f.to.slice(8)}`,f.amt*f.qty());
+  const total=L.reduce((t,x)=>t+x.v,0);
+  return {L,total,comm:total*RATE/100,set};
+}
+const seg=(key,val,name)=>`<button type="button" class="seg${S[key]===val?" on":""}" data-set="${key}" data-val="${val}" aria-pressed="${S[key]===val}">${name}</button>`;
+const commPanel=()=>{const c=contro(),b=S.brand;return repBox("Commission",`
+  <div class="cfg">
+    <div><div class="cl">Your rate</div><div class="segs">${RATES.map(r=>`<button type="button" class="seg${r===RATE?" on":""}" data-rate="${r}" aria-pressed="${r===RATE}">${r}%</button>`).join("")}</div></div>
+    <div><div class="cl">Phone</div><div class="segs">${Object.keys(BRANDS).map(k=>seg("brand",k,BRANDS[k])).join("")}</div></div>
+    <div><div class="cl">Plan</div><div class="segs">${Object.keys(WPLANS).map(k=>seg("plan",k,WPLANS[k])).join("")}</div></div>
+    ${CT.modelSpiff[b]?`<div class="items">${tog("mspiff",`${BRANDS[b]} featured model spiff`,`+$${CT.modelSpiff[b]}`)}</div>`:""}
+  </div>
+  ${c.set?"":`<div class="ln t"><span class="k">Pick the phone and plan to count the upgrade.</span></div>`}
+  ${c.L.map(x=>ln(x.k,x.d,f2(x.v))).join("")}
+  ${ln("Total contro","",f2(c.total),"tot")}
+  ${res(`Your commission<span>${RATE}%</span>`,f2(c.comm))}`)};
+const strip=()=>{const c=contro();return `<button type="button" class="cstrip" data-go="${STEPS.findIndex(x=>x.t==="Recap")}"><span>Commission · ${RATE}%</span>${c.set?"":"<em>set phone</em>"}<b>${f2(c.comm)}</b></button>`};
+
 const STEPS=[
 {t:"Upgrade",h:"Position the upgrade",body:()=>`
   ${say([`Okay, you get <b data-v="credit">${m(S.credit)}</b> off the upgrade.`,`<span data-v="incS">${incSay()}</span>`,"No trade required — keep your old phone."])}
@@ -447,6 +518,7 @@ const STEPS=[
   ${S.vhiQ&&S.vhiT&&(S.inetNow!==""||S.inetOurs!=="")?`<div class="panel">${netInner()}</div>`:""}
   <div class="lbl">Still on the table · tap to go back</div>
   ${open.length?`<div class="miss">${open.map(o=>`<button type="button" data-go="${STEPS.findIndex(x=>x.t===o[2])}">${typeof o[1]==="function"?o[1]():o[1]}</button>`).join("")}</div>`:`<p class="ok">Everything’s on the deal.</p>`}
+  ${commPanel()}
   ${repBox("Deal details",`<div class="sum">${rows.map(r=>`<div><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>`)}`}}
 ];
 if(!(S.step>=0&&S.step<STEPS.length))S.step=0;
@@ -456,7 +528,7 @@ let shown=-1;
 function render(){
   const st=STEPS[S.step], moved=S.step!==shown; shown=S.step;
   chips.innerHTML=STEPS.map((x,i)=>`<button type="button" class="tab${i===S.step?" on":i<S.step?" done":""}" data-go="${i}"${i===S.step?' aria-current="step"':""}><i>${i+1}</i>${x.t}</button>`).join("");
-  main.innerHTML=`<section class="card${moved?" anim":""}" style="--p:${(S.step+1)/STEPS.length}"><p class="eyebrow">Step <b>${S.step+1}</b> of ${STEPS.length} · ${st.t}</p><h2>${st.h}</h2>${st.body()}</section>`;
+  main.innerHTML=(st.t==="Recap"?"":strip())+`<section class="card${moved?" anim":""}" style="--p:${(S.step+1)/STEPS.length}"><p class="eyebrow">Step <b>${S.step+1}</b> of ${STEPS.length} · ${st.t}</p><h2>${st.h}</h2>${st.body()}</section>`;
   document.getElementById("back").disabled=S.step===0;
   document.getElementById("next").innerHTML=S.step===STEPS.length-1?"New customer":`Next<span class="to">${STEPS[S.step+1].t}</span>`;
   if(moved){const on=chips.querySelector(".on");if(on)chips.scrollLeft=on.offsetLeft-(chips.clientWidth-on.offsetWidth)/2}
@@ -482,17 +554,19 @@ main.addEventListener("click",e=>{
   if(d.go!=null){go(+d.go);return}
   if(d.rep!=null){
     REP=!REP;try{localStorage.setItem(REPKEY,REP?"1":"0")}catch(err){}
+    document.body.classList.toggle("rep",REP);
     main.querySelectorAll(".panel.rep").forEach(p=>{p.classList.toggle("open",REP);p.querySelector(".ph").setAttribute("aria-expanded",String(REP))});
     return;
   }
   if(d.t){S[d.t]=S[d.t]?0:1;if(d.t==="vhi"&&S.vhi)S.vhiQ=1;if(d.t==="vhiQ"&&!S.vhiQ){S.vhi=0;S.vhiT="";S.vhiO=""}}
-  else if(d.set){S[d.set]=S[d.set]===d.val?"":d.val;if(d.set==="vhiT"&&!OFFER_PLANS.includes(S.vhiT))S.vhiO=""}
+  else if(d.set){S[d.set]=S[d.set]===d.val?"":d.val;if(d.set==="vhiT"&&!OFFER_PLANS.includes(S.vhiT))S.vhiO="";if(d.set==="brand")S.mspiff=0}
   else if(d.vmp){S.vmp=d.vmp==="none"?0:1;S.vmpHas=d.vmp==="has"?1:0}
   else if(d.acc)S.acc[d.acc]=S.acc[d.acc]?0:1;
   else if(d.add)S.add[d.add]=S.add[d.add]?0:1;
   else if(d.perk)S.perks[d.perk]=S.perks[d.perk]?0:1;
   else if(d.addph)S.phones.push("");
   else if(d.rm!=null)S.phones.splice(+d.rm,1);
+  else if(d.rate){RATE=+d.rate;try{localStorage.setItem(RATEKEY,String(RATE))}catch(err){}}
   else return;
   render();
 });
@@ -507,6 +581,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowRight")go(S.step+1);
   if(e.key==="ArrowLeft")go(S.step-1);
 });
+document.body.classList.toggle("rep",REP);
 render();
 }
 </script>
