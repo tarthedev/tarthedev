@@ -16,7 +16,7 @@
    and still usable folded or on any iPhone.
    Surfaces: page (--bg) → section cards (--card) → raised controls (--raised) and recessed readouts (--well).
    Accent: Verizon red only for selection, numbers that matter and the summary totals.
-   Rep-only details (commission, math) appear only when the small corner toggle is on. */
+   Rep-only details (math, pitch notes, deal details) appear only when the small corner toggle is on. */
 
 /* ---------- Tokens ---------- */
 :root{
@@ -142,8 +142,6 @@ label.f{display:block;font:500 13px/1.2 var(--font);color:var(--text-2)}
 .ln.t{display:block}
 .ln.t .k{font-weight:400;color:var(--text-2)}
 .ln.t b{font-weight:600;color:var(--text)}
-.ln.tot{border-top-color:var(--line-2)}
-.ln.tot .k,.ln.tot .v{font-weight:700}
 .result{padding:13px 0 15px;border-top:1px solid var(--line-2)}
 .panel>.result:first-child{border-top:0}
 .rl{display:flex;justify-content:space-between;gap:10px;font:600 11px/1.3 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
@@ -153,13 +151,6 @@ label.f{display:block;font:500 13px/1.2 var(--font);color:var(--text-2)}
 .result .nil{color:var(--text-4)}
 .rb>:last-child{padding-bottom:14px}
 .rb .sum div:last-child{border-bottom:0}
-
-/* ---------- Commission (rep only) ---------- */
-.cfg{display:grid;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.cl{margin-bottom:7px;font:600 10.5px/1.2 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
-.segs{display:flex;flex-wrap:wrap;gap:6px}
-.seg{min-width:44px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--text-2);font:600 13px/1 var(--font);font-variant-numeric:tabular-nums;transition:background-color .15s,border-color .15s,color .15s,transform .1s}
-.seg.on{border-color:var(--red-edge);background:var(--red-wash);color:var(--text)}
 
 /* ---------- Notes ---------- */
 ul.notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
@@ -188,7 +179,6 @@ main.mid~nav.go>div{max-width:none}
 .stat{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:52px;padding:8px 12px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--raised);text-align:left;transition:border-color .15s,transform .1s}
 .stat span{font:600 10.5px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
 .stat b{font:700 18px/1 var(--font-d);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--red-ink);white-space:nowrap}
-.stat.cm b{color:var(--text)}
 
 /* ---------- States ---------- */
 @media(hover:hover){
@@ -198,14 +188,12 @@ main.mid~nav.go>div{max-width:none}
   .rt[aria-pressed="true"]:hover::after{background:var(--red-hi)}
   .item:hover,.tag:hover{background:var(--raised-hi);border-color:var(--line-3)}
   .item.on:hover,.tag.on:hover{background:rgba(238,0,0,.13);border-color:var(--red)}
-  .seg:hover{border-color:var(--line-3);color:var(--text)}
-  .seg.on:hover{border-color:var(--red)}
   .money:hover:not(:focus-within){border-color:var(--line-3)}
   .addph:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
   .miss button:hover{background:rgba(238,0,0,.15);border-color:var(--red)}
   .stat:hover{border-color:var(--line-3)}
 }
-.item:active,.tag:active,.seg:active,.x:active,.addph:active,.miss button:active,.stat:active,.reset:active{transform:scale(.985)}
+.item:active,.tag:active,.x:active,.addph:active,.miss button:active,.stat:active,.reset:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -230,20 +218,19 @@ const OFFERS=[{k:"tv",n:"Samsung 43\" 4K TV + soundbar"},{k:"gc",n:"$200 Target 
 const PLANS=[{k:"5g",n:"5G Home"},{k:"5gp",n:"5G Home Plus"},{k:"5gu",n:"5G Home Ultimate"},{k:"lite",n:"VHI Lite"},{k:"litex",n:"VHI Lite Extra"}];
 const OFFER_PLANS=["5gp","5gu"]; // TV / gift card choice offer
 const KEY="salesflow3", REPKEY="salesflow-rep";
-const fresh=()=>({step:0,credit:"",phones:[""],watchR:"",tabR:"",acc:{sp:1,lp:1,cs:1},add:{},jl:"",perks:{},vmp:1,vmpHas:0,watch:0,tab:0,pkN:0,pkD:0,vhiQ:0,vhi:0,vhiT:"",vhiO:"",inetNow:"",inetOurs:"",brand:"",plan:"",mspiff:0,byod:0,byodCr:"10"});
+const fresh=()=>({step:0,credit:"",phones:[""],watchR:"",tabR:"",acc:{sp:1,lp:1,cs:1},add:{},jl:"",perks:{},vmp:1,vmpHas:0,watch:0,tab:0,pkN:0,pkD:0,vhiQ:0,vhi:0,vhiT:"",vhiO:"",inetNow:"",inetOurs:"",byod:0,byodCr:"10"});
 let S;
 let raw;try{raw=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 if(!raw||typeof raw!=="object")raw={};
 S=Object.assign(fresh(),raw);
+for(const k of ["brand","plan","mspiff"])delete S[k]; // commission view was removed
 if("saved" in raw){if(S.step>2)S.step--;for(const k of ["bill","devPay","payoff","other","saved"])delete S[k]} // deal saved before the Bill review page was removed
 if(!Array.isArray(S.phones)||!S.phones.length)S.phones=[""];
 if(!PLANS.some(p=>p.k===S.vhiT))S.vhiT="";
 if(!OFFER_PLANS.includes(S.vhiT))S.vhiO="";
-let REP=false; // rep details (commission + math): off unless the rep turns on the corner toggle (remembered on this device)
+let REP=false; // rep details (math, notes): off unless the rep turns on the corner toggle (remembered on this device)
 try{REP=localStorage.getItem(REPKEY)==="1"}catch(e){}
-const RATEKEY="salesflow-rate", RATES=[7,8,9,10,11,12,13,14,15,16];
-let RATE=7; // rep commission rate, remembered on this device
-try{const r=+localStorage.getItem(RATEKEY);if(RATES.includes(r))RATE=r}catch(e){}
+try{localStorage.removeItem("salesflow-rate")}catch(e){} // commission view was removed
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const m=v=>v===""||v==null?"$__":"$"+Number(v).toLocaleString();
 const f2=n=>"$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -369,56 +356,6 @@ const vhiTxt=()=>{
   return S.vhi?["Signed up",t,offerPlan()?(o||"offer not picked"):"",S.vhiT==="5gu"?"Disney free":""].filter(Boolean).join(" · "):"Qualifies · not sold"+(t?" · "+t:"");
 };
 
-// ---- Contribution ("contro") + rep commission · Contribution Matrix last updated 11/25/2026 ----
-const BRANDS={apple:"Apple",google:"Google",samsung:"Samsung"};
-const WPLANS={wel:"Welcome / Legacy",sim:"Simplicity",pre:"Plus / Ultimate"};
-const CT={
-  upg:{apple:{wel:10,sim:20,pre:30},google:{wel:40,sim:50,pre:60},samsung:{wel:40,sim:50,pre:60}}, // smartphone upgrade, by plan
-  brandSpiff:{apple:15,google:0,samsung:0}, modelSpiff:{google:50,samsung:25}, upgSpiff:10,
-  setupPhone:SETUP, setupOther:SETUP_OTHER, vmp:45, watch:25, tablet:60,
-  acc:{sp:62.99,lp:32.26,cs:43.41}, add:{cb:30.24,cl:33.24}, jl:{"42":15.12,"61":22.16}, // closest SKUs on the accessory sheet
-  perk:60, inet:{"5g":150,"5gp":210,"5gu":235,lite:90,litex:125}
-};
-const FEAT=[ // featured spiffs: only counted from..to (inclusive), then they drop off
-  {n:"Premium VHI spiff",amt:200,from:"2026-11-16",to:"2026-11-30",qty:()=>S.vhi&&["5g","5gp","5gu"].includes(S.vhiT)?1:0},
-  {n:"Lite / Extra VHI spiff",amt:150,from:"2026-11-16",to:"2026-11-30",qty:()=>S.vhi&&["lite","litex"].includes(S.vhiT)?1:0},
-  {n:"Disney perk spiff",amt:30,from:"2026-11-04",to:"2026-11-30",qty:()=>paidD()?1:0},
-  {n:"New Verizon Perks spiff",amt:20,from:"2026-11-25",to:"2026-11-30",qty:()=>(S.pkN?1:0)+(paidD()?1:0)}
-];
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-function contro(){
-  const L=[],put=(k,d,v)=>{if(v>0)L.push({k,d,v})},np=S.phones.length,b=S.brand,pl=S.plan,set=!!(BRANDS[b]&&WPLANS[pl]);
-  if(set){const per=CT.upg[b][pl]+CT.brandSpiff[b]+(S.mspiff&&CT.modelSpiff[b]?CT.modelSpiff[b]:0)+CT.upgSpiff;
-    put("Phone upgrade",`${np>1?np+" × ":""}${BRANDS[b]} · ${WPLANS[pl]}`,per*np)}
-  const no=(S.watch?1:0)+(S.tab?1:0);
-  put("Set Up and Go",`${np} phone${np>1?"s":""}${no?` + ${no} watch/tablet`:""}${S.byod?" + eSIM":""}`,CT.setupPhone*np+CT.setupOther*no+(S.byod?CT.setupPhone:0));
-  if(S.vmp)put("VMP",S.vmpHas?"kept on the new phone":"new",CT.vmp);
-  if(S.watch)put("Watch line","",CT.watch);
-  if(S.tab)put("Tablet line","incl. $10 tablet spiff",CT.tablet);
-  const gross=ACC.reduce((t,a)=>t+(S.acc[a.k]?CT.acc[a.k]:0),0)+ADD.reduce((t,a)=>t+(S.add[a.k]?CT.add[a.k]:0),0)+(S.jl?CT.jl[S.jl]:0);
-  const disc=bundleOff()+ADD.reduce((t,a)=>t+(S.add[a.k]?a.p-addP(a):0),0)+(S.jl?JL[S.jl].p*JL_OFF:0); // discounts come out of contro
-  put("Accessories",disc?`${f2(gross)} − ${f2(disc)} discounts`:"",Math.max(0,gross-disc));
-  const pk=(S.pkN?1:0)+(paidD()?1:0);
-  put("Perks",pk?`${pk} × ${f2(CT.perk)}`:"",pk*CT.perk);
-  if(S.vhi)put("Home internet",planName(),CT.inet[S.vhiT]||0);
-  const td=today();
-  for(const f of FEAT)if(td>=f.from&&td<=f.to)put(f.n,`ends ${+f.to.slice(5,7)}/${+f.to.slice(8)}`,f.amt*f.qty());
-  const total=L.reduce((t,x)=>t+x.v,0);
-  return {L,total,comm:total*RATE/100,set};
-}
-const seg=(key,val,name)=>`<button type="button" class="seg${S[key]===val?" on":""}" data-set="${key}" data-val="${val}" aria-pressed="${S[key]===val}">${name}</button>`;
-const commPanel=()=>{const c=contro(),b=S.brand;return repBox("Commission",`
-  <div class="cfg">
-    <div><div class="cl">Your rate</div><div class="segs">${RATES.map(r=>`<button type="button" class="seg${r===RATE?" on":""}" data-rate="${r}" aria-pressed="${r===RATE}">${r}%</button>`).join("")}</div></div>
-    <div><div class="cl">Phone</div><div class="segs">${Object.keys(BRANDS).map(k=>seg("brand",k,BRANDS[k])).join("")}</div></div>
-    <div><div class="cl">Plan</div><div class="segs">${Object.keys(WPLANS).map(k=>seg("plan",k,WPLANS[k])).join("")}</div></div>
-    ${CT.modelSpiff[b]?`<div class="items">${tog("mspiff",`${BRANDS[b]} featured model spiff`,`+$${CT.modelSpiff[b]}`)}</div>`:""}
-  </div>
-  ${c.set?"":`<div class="ln t"><span class="k">Pick the phone and plan to count the upgrade.</span></div>`}
-  ${c.L.map(x=>ln(x.k,x.d,f2(x.v))).join("")}
-  ${ln("Total contro","",f2(c.total),"tot")}
-  ${res(`Your commission<span>${RATE}%</span>`,f2(c.comm))}`)};
-
 // ---- Consumer Account Sheet: every section of the sale on one page ----
 const SECS=[
 {id:"upgrade",t:"Upgrade",x:()=>`<button type="button" class="mini" data-t="byod" aria-pressed="${!!S.byod}">BYOD</button>`,
@@ -472,7 +409,7 @@ const SECS=[
 ];
 const SEC_OF={Protection:"protection",Accessories:"accessories","Add-ons":"addons","Watch + tablet":"devices",Setup:"perks","Home internet":"internet"};
 
-// ---- Summary: totals for the customer; commission + math only when the corner toggle is on ----
+// ---- Summary: totals for the customer; math + deal details only when the corner toggle is on ----
 const sumInner=()=>{
   const c=calc(),open=OPEN.filter(o=>o[0]());
   const acc=ACC.filter(a=>S.acc[a.k]).map(a=>a.n).join(", ")||"None";
@@ -484,7 +421,6 @@ const sumInner=()=>{
   ${S.vhiQ&&S.vhiT&&(S.inetNow!==""||S.inetOurs!=="")?`<div class="panel">${netInner()}</div>`:""}
   <div class="lbl">Still on the table</div>
   ${open.length?`<div class="miss">${open.map(o=>`<button type="button" data-sec="${SEC_OF[o[2]]}">${typeof o[1]==="function"?o[1]():o[1]}</button>`).join("")}</div>`:`<p class="ok">Everything’s on the deal.</p>`}
-  ${commPanel()}
   ${repBox("Monthly math",mob())}
   ${repBox("Out-the-door math",brk())}
   ${repBox("Deal details",`<div class="sum">${rows.map(r=>`<div><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>`)}`};
@@ -513,11 +449,10 @@ function render(){
 }
 function renderBar(){
   if(LAY==="wide"){bar.hidden=true;bar.innerHTML="";return}
-  const v=incV(),n=noPhone(),c=REP?contro():null;
+  const v=incV(),n=noPhone();
   bar.hidden=false;
   bar.innerHTML=`<div><button type="button" class="stat" data-sec="summary"><span>Out the door</span><b>${f2(calc().otd)}</b></button>`
-    +`<button type="button" class="stat" data-sec="summary"><span>Monthly</span><b>${n?"$__/mo":(v<0?"−":"+")+f2(Math.abs(v))+"/mo"}</b></button>`
-    +(c?`<button type="button" class="stat cm" data-sec="summary"><span>Comm · ${RATE}%</span><b>${f2(c.comm)}</b></button>`:"")+`</div>`;
+    +`<button type="button" class="stat" data-sec="summary"><span>Monthly</span><b>${n?"$__/mo":(v<0?"−":"+")+f2(Math.abs(v))+"/mo"}</b></button>`+`</div>`;
 }
 // while the rep types: update the numbers in place (inputs keep focus), then the summary and totals bar
 const LIVE={credit:crTxt,incS:incSay,otd:()=>f2(calc().otd),net:()=>netInner()};
@@ -543,14 +478,13 @@ main.addEventListener("click",e=>{
   const d=b.dataset;
   if(d.sec){goSec(d.sec);return}
   if(d.t){S[d.t]=S[d.t]?0:1;if(d.t==="vhi"&&S.vhi)S.vhiQ=1;if(d.t==="vhiQ"&&!S.vhiQ){S.vhi=0;S.vhiT="";S.vhiO=""}}
-  else if(d.set){S[d.set]=S[d.set]===d.val?"":d.val;if(d.set==="vhiT"&&!OFFER_PLANS.includes(S.vhiT))S.vhiO="";if(d.set==="brand")S.mspiff=0}
+  else if(d.set){S[d.set]=S[d.set]===d.val?"":d.val;if(d.set==="vhiT"&&!OFFER_PLANS.includes(S.vhiT))S.vhiO=""}
   else if(d.vmp){S.vmp=d.vmp==="none"?0:1;S.vmpHas=d.vmp==="has"?1:0}
   else if(d.acc)S.acc[d.acc]=S.acc[d.acc]?0:1;
   else if(d.add)S.add[d.add]=S.add[d.add]?0:1;
   else if(d.perk)S.perks[d.perk]=S.perks[d.perk]?0:1;
   else if(d.addph)S.phones.push("");
   else if(d.rm!=null)S.phones.splice(+d.rm,1);
-  else if(d.rate){RATE=+d.rate;try{localStorage.setItem(RATEKEY,String(RATE))}catch(err){}}
   else return;
   render();
 });
