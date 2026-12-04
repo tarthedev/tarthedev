@@ -163,6 +163,7 @@ label.f{display:block;font:500 13px/1.2 var(--font);color:var(--text-2)}
 
 /* ---------- Notes ---------- */
 ul.notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+ul.notes.sp{margin-top:10px}
 ul.notes li{position:relative;padding-left:16px;font:400 14px/1.45 var(--font);color:var(--text-2)}
 ul.notes li::before{content:"";position:absolute;left:3px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--text-3)}
 .note{margin-top:10px;padding:11px 13px;border-radius:var(--r);border:1px solid var(--line);background:var(--well);font:400 14px/1.45 var(--font);color:var(--text-2)}
@@ -275,14 +276,14 @@ function calc(add=S.add){
   const lines=devs.length;
   const retail=devs.reduce((t,r)=>t+r,0);
   const devTax=retail*TAX;
-  const setup=SETUP*S.phones.length+SETUP_OTHER*(lines-S.phones.length); // watch/tablet setup is $29.99
+  const setup=SETUP*S.phones.length+SETUP_OTHER*(lines-S.phones.length)+(S.byod?SETUP:0); // watch/tablet setup is $29.99; BYOD adds an eSIM setup
   const off=bundleOff(add);
   const gear=ACC.reduce((t,a)=>t+(S.acc[a.k]?a.p:0),0)+ADD.reduce((t,a)=>t+(add[a.k]?addP(a,add):0),0)+jlP()-off;
   const otherTax=(setup+gear)*TAX;
   return {lines,retail,devTax,setup,gear,off,otherTax,otd:devTax+setup+gear+otherTax};
 }
 const brk=()=>{const c=calc(),np=S.phones.length,no=c.lines-np;return ln("Device tax",`${c.lines} device${c.lines>1?"s":""} · ${f2(c.retail)} retail`,f2(c.devTax))
-  +ln("Setup",`${np} × ${f2(SETUP)}${no?` + ${no} × ${f2(SETUP_OTHER)}`:""}`,f2(c.setup))
+  +ln("Setup",`${np} × ${f2(SETUP)}${no?` + ${no} × ${f2(SETUP_OTHER)}`:""}${S.byod?` + eSIM ${f2(SETUP)}`:""}`,f2(c.setup))
   +ln("Accessories + add-ons",c.off?`−$${c.off} bundle`:"",f2(c.gear))
   +ln("Tax","on setup + accessories",f2(c.otherTax))};
 const otdInner=(c="")=>res("Est. out the door",f2(calc().otd),"",c);
@@ -390,7 +391,7 @@ function contro(){
   if(set){const per=CT.upg[b][pl]+CT.brandSpiff[b]+(S.mspiff&&CT.modelSpiff[b]?CT.modelSpiff[b]:0)+CT.upgSpiff;
     put("Phone upgrade",`${np>1?np+" × ":""}${BRANDS[b]} · ${WPLANS[pl]}`,per*np)}
   const no=(S.watch?1:0)+(S.tab?1:0);
-  put("Set Up and Go",`${np} phone${np>1?"s":""}${no?` + ${no} watch/tablet`:""}`,CT.setupPhone*np+CT.setupOther*no);
+  put("Set Up and Go",`${np} phone${np>1?"s":""}${no?` + ${no} watch/tablet`:""}${S.byod?" + eSIM":""}`,CT.setupPhone*np+CT.setupOther*no+(S.byod?CT.setupPhone:0));
   if(S.vmp)put("VMP",S.vmpHas?"kept on the new phone":"new",CT.vmp);
   if(S.watch)put("Watch line","",CT.watch);
   if(S.tab)put("Tablet line","incl. $10 tablet spiff",CT.tablet);
@@ -423,7 +424,8 @@ const SECS=[
 {id:"upgrade",t:"Upgrade",x:()=>`<button type="button" class="mini" data-t="byod" aria-pressed="${!!S.byod}">BYOD</button>`,
  st:()=>noPhone()?"":fmtMo(phone().n).replace(/^\$/,"+$"),body:()=>`
   ${say([`Okay, you get <b data-v="credit">${crTxt()}</b> off the upgrade.`,`<span data-v="incS">${incSay()}</span>`,"No trade required — keep your old phone."])}
-  <div class="row">${money("ph0","Phone retail price",S.phones[0])}${S.byod?money("byodCr","BYOD promo",S.byodCr,"/mo"):money("credit","Promo amount",S.credit)}</div>`},
+  <div class="row">${money("ph0","Phone retail price",S.phones[0])}${S.byod?money("byodCr","BYOD promo",S.byodCr,"/mo"):money("credit","Promo amount",S.credit)}</div>
+  ${S.byod?`<ul class="notes sp"><li>Adds a second setup for the eSIM: ${f2(SETUP)} + tax</li></ul>`:""}`},
 {id:"protection",t:"Protection",st:()=>({new:"+$19/mo",has:"Already has",none:"None"})[vmpKey()],body:()=>{const k=vmpKey();return `
   ${say(["That’s with protection — an extra <b>$19/mo</b>.","You can’t add it later, and if the device breaks you’d pay full retail, usually <b>$1,200+</b>.","If after 90 days you find you don’t need it, come in and we’ll take it off."])}
   <div class="items">${box('data-vmp="new"',k==="new","Adding VMP","+$19/mo")}${box('data-vmp="has"',k==="has","Already has VMP","no change")}${box('data-vmp="none"',k==="none","No VMP")}</div>`}},
